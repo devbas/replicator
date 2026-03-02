@@ -175,7 +175,9 @@ public class HBaseTimeMachineWriter implements HBaseApplierWriter {
             } catch (IOException e) {
                 LOG.warn("Failed to write to HBase.", e);
             }
-            Thread.sleep(1000); // TODO: exponential backoff
+            int attempt = FLUSH_RETRY_LIMIT - counter - 1;
+            long sleepTime = Math.min(1000L * (1L << attempt), 32000L);
+            Thread.sleep(sleepTime);
         }
         return false;
     }
